@@ -4,8 +4,8 @@ import { AppFrame } from "@/components/layout/AppFrame";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Feud App",
-  description: "Operator and live display tooling for Family Feud-style games.",
+  title: "Fued — Local Game Operator",
+  description: "Browser-local operator and display tooling for Family Feud-style games.",
 };
 
 export default function RootLayout({

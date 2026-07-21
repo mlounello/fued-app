@@ -21,7 +21,9 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
           <nav className="flex items-center gap-4 text-sm">
             <Link href="/dashboard">Dashboard</Link>
             <Link href="/games/new">New Game</Link>
-            <Link href="/admin">Admin</Link>
+            <span className="rounded-full border border-green-300 bg-green-50 px-3 py-1 text-green-800">
+              Local-only
+            </span>
           </nav>
         </div>
       </header>

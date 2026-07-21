@@ -1,13 +1,10 @@
-import { RunGameWorkspace } from "@/components/run/RunGameWorkspace";
-import { getRunScreenData } from "@/lib/services/session-service";
+"use client";
 
-export default async function RunGamePage({
-  params,
-}: {
-  params: Promise<{ gameId: string }>;
-}) {
-  const { gameId } = await params;
-  const data = await getRunScreenData(gameId);
+import { useParams } from "next/navigation";
 
-  return <RunGameWorkspace initialData={data} />;
+import { LocalRunWorkspace } from "@/components/local/LocalRunWorkspace";
+
+export default function RunGamePage() {
+  const params = useParams<{ gameId: string }>();
+  return <LocalRunWorkspace gameId={params.gameId} />;
 }
