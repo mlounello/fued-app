@@ -114,4 +114,9 @@ dialog.confirm::backdrop { background: rgba(0, 0, 0, 0.5); }
   100% { opacity: 0; }
 }
 .strike-overlay { animation: strike-in 1.5s ease-out forwards; }
+/* Reduced-motion (common on signage players/kiosks): skip the zoom animation but still SHOW the X.
+   Without this, the global rule above shrinks the animation to 0.01ms and the overlay ends invisible. */
+@media (prefers-reduced-motion: reduce) {
+  .strike-overlay { animation: none !important; opacity: 1; }
+}
 .strike-x { filter: drop-shadow(0 0.6vh 1.6vh rgba(0, 0, 0, 0.55)); }
