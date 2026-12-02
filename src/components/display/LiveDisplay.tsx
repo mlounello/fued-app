@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+
 import { useLivePayload } from "@/lib/feud/use-live-payload";
 
 import { DisplayShell } from "./DisplayShell";
@@ -22,6 +24,12 @@ function Message({ title, body }: { title: string; body: string }) {
 export function LiveDisplay({ code, muted = false }: { code: string; muted?: boolean }) {
   const { payload, status, error } = useLivePayload(code, "display");
   useDisplaySounds(payload, !muted);
+
+  // Marks the page as an audience screen so full-motion transitions are kept (see globals.css).
+  useEffect(() => {
+    document.documentElement.classList.add("display-screen");
+    return () => document.documentElement.classList.remove("display-screen");
+  }, []);
 
   if (status === "missing") {
     return <Message title="Game not found" body="Check the code or name, or ask the host for a new link." />;

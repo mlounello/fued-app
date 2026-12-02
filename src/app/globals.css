@@ -96,8 +96,11 @@ button, input, textarea, select { font: inherit; color: inherit; }
 dialog.confirm { border: 2px solid var(--primary); border-radius: var(--radius); padding: 1.5rem; max-width: min(92vw, 28rem); }
 dialog.confirm::backdrop { background: rgba(0, 0, 0, 0.5); }
 
+/* Respect reduced motion on the app's own pages, but NOT on the audience screen (html.display-screen):
+   that is a TV/projector/signage view, where the player's "reduce motion" flag would only make the
+   board's transitions look broken. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  html:not(.display-screen) *, html:not(.display-screen) *::before, html:not(.display-screen) *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
