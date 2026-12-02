@@ -123,10 +123,14 @@ export const hostApi = {
     host("set_score", code, { p_team: team, p_score: score }),
   adjustStrikes: (code: string, delta: 1 | -1) => host("adjust_strikes", code, { p_delta: delta }),
   setSound: (code: string, enabled: boolean) => host("set_sound", code, { p_enabled: enabled }),
-  setPresentation: (code: string, opts: { showGameTitle?: boolean; showStrikesBar?: boolean }) =>
+  setPresentation: (
+    code: string,
+    opts: { showGameTitle?: boolean; showStrikesBar?: boolean; showScoresBar?: boolean },
+  ) =>
     host("set_presentation", code, {
       p_show_game_title: opts.showGameTitle ?? null,
       p_show_strikes_bar: opts.showStrikesBar ?? null,
+      p_show_scores_bar: opts.showScoresBar ?? null,
     }),
   reset: (code: string) => host("reset_session", code),
 };

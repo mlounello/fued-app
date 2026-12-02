@@ -3,6 +3,9 @@
 import { useLivePayload } from "@/lib/feud/use-live-payload";
 
 import { DisplayShell } from "./DisplayShell";
+import { SoundGate } from "./SoundGate";
+import { StrikeOverlay } from "./StrikeOverlay";
+import { useDisplaySounds } from "./useDisplaySounds";
 
 function Message({ title, body }: { title: string; body: string }) {
   return (
@@ -16,8 +19,9 @@ function Message({ title, body }: { title: string; body: string }) {
 }
 
 /** The audience screen. `code` may be a display code or a friendly name. */
-export function LiveDisplay({ code }: { code: string }) {
+export function LiveDisplay({ code, muted = false }: { code: string; muted?: boolean }) {
   const { payload, status, error } = useLivePayload(code, "display");
+  useDisplaySounds(payload, !muted);
 
   if (status === "missing") {
     return <Message title="Game not found" body="Check the code or name, or ask the host for a new link." />;
@@ -35,6 +39,8 @@ export function LiveDisplay({ code }: { code: string }) {
         {payload.state.currentScreen === "board" && board ? `Question: ${board.questionText}` : payload.game.title}
       </p>
       <DisplayShell payload={payload} />
+      <StrikeOverlay count={payload.state.strikesCount} />
+      <SoundGate wanted={!muted && payload.state.soundEnabled} />
     </>
   );
 }

@@ -2,7 +2,14 @@ import { LiveDisplay } from "@/components/display/LiveDisplay";
 
 export const metadata = { title: "Game screen" };
 
-export default async function PlayPage({ params }: { params: Promise<{ code: string }> }) {
+export default async function PlayPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ code: string }>;
+  searchParams: Promise<{ mute?: string }>;
+}) {
   const { code } = await params;
-  return <LiveDisplay code={decodeURIComponent(code)} />;
+  const { mute } = await searchParams;
+  return <LiveDisplay code={decodeURIComponent(code)} muted={mute === "1"} />;
 }

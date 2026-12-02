@@ -104,3 +104,14 @@ dialog.confirm::backdrop { background: rgba(0, 0, 0, 0.5); }
     scroll-behavior: auto !important;
   }
 }
+
+/* Strike overlay (audience screen) */
+@keyframes strike-in {
+  0% { opacity: 0; transform: scale(0.4); }
+  18% { opacity: 1; transform: scale(1.08); }
+  30% { transform: scale(1); }
+  82% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.strike-overlay { animation: strike-in 1.5s ease-out forwards; }
+.strike-x { filter: drop-shadow(0 0.6vh 1.6vh rgba(0, 0, 0, 0.55)); }

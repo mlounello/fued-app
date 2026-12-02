@@ -117,7 +117,7 @@ export function HostConsole({ code }: { code: string }) {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="space-y-6">
           <Section id="preview-h" title="What the audience sees">
-            <ScaledPreview title="Audience screen preview" src={`${origin}/embed/${payload.displayCode ?? shareName}`} />
+            <ScaledPreview title="Audience screen preview" src={`${origin}/embed/${payload.displayCode ?? shareName}?mute=1`} />
             <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Screen">
               {SCREENS.map((s) => (
                 <button
@@ -233,6 +233,10 @@ export function HostConsole({ code }: { code: string }) {
               <button className="btn" type="button" aria-pressed={state.showStrikesBar}
                 onClick={() => void act(() => hostApi.setPresentation(code, { showStrikesBar: !state.showStrikesBar }))}>
                 Strikes bar: {state.showStrikesBar ? "shown" : "hidden"}
+              </button>
+              <button className="btn" type="button" aria-pressed={state.showScoresBar}
+                onClick={() => void act(() => hostApi.setPresentation(code, { showScoresBar: !state.showScoresBar }))}>
+                Scores bar: {state.showScoresBar ? "shown" : "hidden"}
               </button>
               <button className="btn" type="button" aria-pressed={state.soundEnabled}
                 onClick={() => void act(() => hostApi.setSound(code, !state.soundEnabled))}>

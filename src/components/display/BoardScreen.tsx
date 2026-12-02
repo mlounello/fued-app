@@ -17,6 +17,8 @@ export function BoardScreen({
   payload: DisplayPayload;
   board: DisplayBoard;
 }) {
+  const showScores = payload.game.showScores && payload.state.showScoresBar;
+  const showStrikes = payload.state.showStrikesBar;
   const [questionPhase, setQuestionPhase] = useState<"hidden" | "visible">("hidden");
 
   useEffect(() => {
@@ -74,12 +76,18 @@ export function BoardScreen({
         </div>
       </div>
 
-      <div className="mt-[clamp(0.5rem,1.2vh,1rem)] grid gap-[clamp(0.45rem,1vh,0.9rem)] md:grid-cols-[1fr_auto]">
-        <ScoreDisplay payload={payload} />
-        {payload.state.showStrikesBar ? (
-          <StrikeDisplay count={payload.state.strikesCount} />
-        ) : null}
-      </div>
+      {showScores || showStrikes ? (
+        <div
+          className={
+            showScores && showStrikes
+              ? "mt-[clamp(0.5rem,1.2vh,1rem)] grid gap-[clamp(0.45rem,1vh,0.9rem)] md:grid-cols-[1fr_auto]"
+              : "mt-[clamp(0.5rem,1.2vh,1rem)] flex justify-end"
+          }
+        >
+          {showScores ? <ScoreDisplay payload={payload} /> : null}
+          {showStrikes ? <StrikeDisplay count={payload.state.strikesCount} /> : null}
+        </div>
+      ) : null}
     </div>
   );
 }

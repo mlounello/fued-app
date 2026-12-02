@@ -26,6 +26,7 @@ export interface GameState {
   soundEnabled: boolean;
   showGameTitle: boolean;
   showStrikesBar: boolean;
+  showScoresBar: boolean;
   score1: number;
   score2: number;
   version: number;

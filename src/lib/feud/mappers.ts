@@ -15,6 +15,7 @@ interface RawState {
   sound_enabled: boolean;
   show_game_title: boolean;
   show_strikes_bar: boolean;
+  show_scores_bar: boolean;
   score_1: number;
   score_2: number;
   version: number;
@@ -68,6 +69,7 @@ export function mapState(raw: RawState): GameState {
     soundEnabled: raw.sound_enabled,
     showGameTitle: raw.show_game_title,
     showStrikesBar: raw.show_strikes_bar,
+    showScoresBar: raw.show_scores_bar ?? true,
     score1: raw.score_1,
     score2: raw.score_2,
     version: raw.version,
