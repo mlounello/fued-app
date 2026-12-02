@@ -1,12 +1,10 @@
-import { FlatCompat } from "@eslint/eslintrc";
+import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
+import nextTypescript from "eslint-config-next/typescript";
 
-const compat = new FlatCompat({ baseDirectory: import.meta.dirname });
-
-export default [
+const config = [
   { ignores: [".next/**", "node_modules/**", "next-env.d.ts"] },
-  ...compat.extends("next/core-web-vitals", "next/typescript"),
-  {
-    // Legacy services still use `any`; tracked for removal in the sync/typing step.
-    rules: { "@typescript-eslint/no-explicit-any": "warn" },
-  },
+  ...nextCoreWebVitals,
+  ...nextTypescript,
 ];
+
+export default config;

@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { CopyField, CopyButton } from "@/components/ui";
 import { createGame, FeudError, resolveCode, type CreatedGame } from "@/lib/feud/api";
 import { cleanLookup, formatCode } from "@/lib/feud/codes";
-import { forgetGame, loadRecent, rememberGame, type RecentGame } from "@/lib/feud/recent";
+import { forgetGame, rememberGame, useRecentGames } from "@/lib/feud/recent";
 
 const ROLE_LABEL = { edit: "Editor", host: "Host", display: "Screen" } as const;
 const ROLE_PATH = { edit: "edit", host: "host", display: "play" } as const;
@@ -143,9 +143,8 @@ function OpenCard() {
 }
 
 function RecentList() {
-  const [items, setItems] = useState<RecentGame[] | null>(null);
-  useEffect(() => setItems(loadRecent()), []);
-  if (!items || items.length === 0) return null;
+  const items = useRecentGames();
+  if (items.length === 0) return null;
   return (
     <section className="card mt-6" aria-labelledby="recent-h">
       <h2 id="recent-h" className="card-title">Recent games on this computer</h2>
@@ -163,7 +162,7 @@ function RecentList() {
               <button
                 type="button"
                 className="btn btn-sm"
-                onClick={() => { forgetGame(g.code, g.role); setItems(loadRecent()); }}
+                onClick={() => forgetGame(g.code, g.role)}
               >
                 Forget<span className="sr-only"> {g.title}</span>
               </button>

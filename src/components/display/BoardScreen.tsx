@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect -- animation sequencing (phase changes are the point); candidate for a CSS/animation refactor */
 "use client";
 
 import { useEffect, useState } from "react";

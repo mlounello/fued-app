@@ -61,8 +61,8 @@ export function useLivePayload(code: string, mode: LiveMode) {
 
   useEffect(() => {
     lastJson.current = "";
-    setPayload(null);
-    setStatus("loading");
+    // Initial fetch: every setState inside refresh() runs after an await, not synchronously.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh();
     return () => {
       if (timer.current) clearTimeout(timer.current);
