@@ -1,33 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
-import { audioReady, unlockAudio } from "@/lib/feud/sounds";
+import { unlockAudio } from "@/lib/feud/sounds";
 
-/** Browsers block audio until someone clicks. One click anywhere (or this button) turns sound on. */
+/**
+ * Sound is always on for the audience screen (the host's Sound toggle and ?mute=1 still silence it).
+ * Browsers only allow audio after a user gesture, so this tries to unlock at load (works on kiosks and
+ * signage players that permit autoplay) and otherwise unlocks silently on the first click/tap/key.
+ * There is deliberately no visible button, so nothing covers the screen.
+ */
 export function SoundGate({ wanted }: { wanted: boolean }) {
-  const [ready, setReady] = useState(false);
-
   useEffect(() => {
-    const onGesture = () => {
-      void unlockAudio().then((ok) => { if (ok) setReady(true); });
-    };
+    if (!wanted) return;
+    void unlockAudio();
+    const onGesture = () => { void unlockAudio(); };
     window.addEventListener("pointerdown", onGesture, { once: true });
     window.addEventListener("keydown", onGesture, { once: true });
     return () => {
       window.removeEventListener("pointerdown", onGesture);
       window.removeEventListener("keydown", onGesture);
     };
-  }, []);
+  }, [wanted]);
 
-  if (!wanted || ready || audioReady()) return null;
-  return (
-    <button
-      type="button"
-      className="fixed bottom-3 right-3 z-50 rounded-full bg-black/70 px-4 py-2 text-sm font-semibold text-white"
-      onClick={() => void unlockAudio().then((ok) => setReady(ok))}
-    >
-      🔊 Click to enable sound
-    </button>
-  );
+  return null;
 }
