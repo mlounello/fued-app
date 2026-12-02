@@ -120,7 +120,7 @@ export function HostConsole({ code }: { code: string }) {
         <div className="flex flex-wrap gap-2">
           <button className="btn" type="button" aria-expanded={shareOpen} aria-controls="share-panel"
             onClick={() => setShareOpen((o) => !o)}>
-            Share {shareOpen ? "▲" : "▼"}
+            Options {shareOpen ? "▲" : "▼"}
           </button>
           <a className="btn btn-primary" href={screenUrl} target="_blank" rel="noopener">
             Open audience screen<span className="sr-only"> (new tab)</span> ↗
@@ -129,7 +129,7 @@ export function HostConsole({ code }: { code: string }) {
       </header>
 
       {shareOpen ? (
-        <section id="share-panel" className="card" aria-label="Share and reset">
+        <section id="share-panel" className="card" aria-label="Options">
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
             <CopyField label="Link for the audience" value={screenUrl} hint="Open on a projector or TV." />
             <CopyField label="Link for slides" value={embedUrl} hint="Use in a web-embed add-in in Slides or PowerPoint." />
@@ -140,7 +140,10 @@ export function HostConsole({ code }: { code: string }) {
               <CopyField mono label="Screen code" value={payload.displayCode.replace(/(.{4})(?=.)/g, "$1-")} />
             ) : null}
           </div>
-          <div className="mt-3 border-t-2 border-[color:var(--border)] pt-3">
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t-2 border-[color:var(--border)] pt-3">
+            <Link className="btn" href={`/edit/${encodeURIComponent(payload.alias ?? code)}`}>
+              Edit game
+            </Link>
             <button className="btn btn-danger" type="button" onClick={() => setConfirmReset(true)}>
               Reset game…
             </button>
