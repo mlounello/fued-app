@@ -89,6 +89,7 @@ export function DisplayShell({ payload }: { payload: DisplayPayload }) {
           "--display-primary": theme.primary,
           "--display-secondary": theme.secondary,
           "--display-accent": theme.accent,
+          "--display-tile-text": theme.tileText,
           "--display-background": theme.background,
         } as CSSProperties
       }

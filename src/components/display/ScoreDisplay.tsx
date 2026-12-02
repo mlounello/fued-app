@@ -15,7 +15,7 @@ export function ScoreDisplay({ payload }: { payload: DisplayPayload }) {
           {
             backgroundColor: "var(--display-primary)",
             borderColor: "var(--display-secondary)",
-            color: "var(--display-accent)",
+            color: "var(--display-tile-text)",
           } as CSSProperties
         }
       >
@@ -35,7 +35,7 @@ export function ScoreDisplay({ payload }: { payload: DisplayPayload }) {
           {
             backgroundColor: "var(--display-primary)",
             borderColor: "var(--display-secondary)",
-            color: "var(--display-accent)",
+            color: "var(--display-tile-text)",
           } as CSSProperties
         }
       >

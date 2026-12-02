@@ -5,3 +5,6 @@ node_modules
 .env.production
 .vercel
 *.log
+
+*.tsbuildinfo
+.env*.local

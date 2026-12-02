@@ -19,7 +19,7 @@ as $$
   select auth.uid()
 $$;
 
-ccreate or replace function fued_private.generate_public_token()
+create or replace function fued_private.generate_public_token()
 returns text
 language sql
 volatile

@@ -57,3 +57,6 @@ where email = 'your-email@example.com';
 ## Auth profile sync expectation
 
 The app creates or refreshes the `fued_public.profiles` row during auth flows. No `auth.users` trigger is used.
+
+> **Superseded for the shared-code version:** see `supabase/siena/README.md`. The migration 003 typo
+> (`ccreate`) in this older set has been fixed.

@@ -27,7 +27,7 @@ export function AnswerTile({ answer }: { answer: DisplayAnswer }) {
         {
           backgroundColor: "var(--display-primary)",
           borderColor: "var(--display-secondary)",
-          color: "var(--display-accent)",
+          color: "var(--display-tile-text)",
         } as CSSProperties
       }
     >
@@ -50,7 +50,7 @@ export function AnswerTile({ answer }: { answer: DisplayAnswer }) {
       >
         {!revealed ? (
           <div className="flex h-full w-full items-center justify-center">
-            <span className="text-[clamp(1.8rem,min(3.8vw,4.1vh),3.8rem)] font-black leading-none text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.3)]">
+            <span className="text-[clamp(1.8rem,min(3.8vw,4.1vh),3.8rem)] font-black leading-none" style={{ color: "var(--display-secondary)" }}>
               {answer.displayPosition}
             </span>
           </div>

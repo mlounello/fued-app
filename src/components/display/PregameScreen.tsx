@@ -3,8 +3,8 @@ import type { DisplayPayload } from "@/types/display";
 export function PregameScreen({ payload }: { payload: DisplayPayload }) {
   const hasVisual = Boolean(payload.assets.pregameImage?.url);
   const frameStyle = {
-    width: "min(90vw, calc((100vh - 11rem) * 16 / 9))",
-    maxHeight: "calc(100vh - 11rem)",
+    width: "min(90vw, calc(78vh * 16 / 9))",
+    maxHeight: "78vh",
   };
 
   return (

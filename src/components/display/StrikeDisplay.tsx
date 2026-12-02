@@ -8,7 +8,7 @@ export function StrikeDisplay({ count }: { count: number }) {
         {
           backgroundColor: "var(--display-primary)",
           borderColor: "var(--display-secondary)",
-          color: "var(--display-accent)",
+          color: "var(--display-tile-text)",
         } as CSSProperties
       }
     >

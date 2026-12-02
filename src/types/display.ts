@@ -1,12 +1,15 @@
-import type { ScreenMode, SessionStatus } from "@/types/sessions";
+export type ScreenMode = "pregame" | "board" | "question_overlay" | "postgame";
+export type ScoringTarget = "team_1" | "team_2" | "none";
 
 export interface DisplayAnswer {
   id: string;
   displayPosition: number;
   sortOrder: number;
-  pointValue: number;
   isRevealed: boolean;
+  revealedForTeam: ScoringTarget | null;
+  /** null on the public display until the answer is revealed */
   answerText: string | null;
+  pointValue: number | null;
 }
 
 export interface DisplayBoard {
@@ -16,43 +19,49 @@ export interface DisplayBoard {
   answers: DisplayAnswer[];
 }
 
+export interface GameState {
+  currentBoardId: string | null;
+  currentScreen: ScreenMode;
+  strikesCount: number;
+  soundEnabled: boolean;
+  showGameTitle: boolean;
+  showStrikesBar: boolean;
+  score1: number;
+  score2: number;
+  version: number;
+}
+
+export interface GameSettings {
+  id: string;
+  title: string;
+  showTeamNames: boolean;
+  showScores: boolean;
+  team1Name: string;
+  team2Name: string;
+  headingFont: string;
+  subheadFont: string;
+  bodyFont: string;
+  brandPrimaryColor: string;
+  brandSecondaryColor: string;
+  brandAccentColor: string;
+  brandBackgroundColor: string;
+}
+
+export interface DisplayImage {
+  path: string;
+  url: string;
+}
+
 export interface DisplayPayload {
-  session: {
-    id: string;
-    publicToken: string;
-    status: SessionStatus;
-    startedAt: string | null;
-    endedAt: string | null;
-  };
-  game: {
-    id: string;
-    title: string;
-    showTeamNames: boolean;
-    showScores: boolean;
-    team1Name: string;
-    team2Name: string;
-    headingFont: "Oswald";
-    subheadFont: "Gudea";
-    bodyFont: "Merriweather";
-    brandPrimaryColor: string;
-    brandSecondaryColor: string;
-    brandAccentColor: string | null;
-    brandBackgroundColor: string | null;
-  };
+  game: GameSettings;
   assets: {
-    logo: { path: string; bucket: string; mimeType: string; url: string } | null;
-    pregameImage: { path: string; bucket: string; mimeType: string; url: string } | null;
-    postgameImage: { path: string; bucket: string; mimeType: string; url: string } | null;
+    logo: DisplayImage | null;
+    pregameImage: DisplayImage | null;
+    postgameImage: DisplayImage | null;
   };
-  state: {
-    currentBoardId: string | null;
-    currentScreen: ScreenMode;
-    strikesCount: number;
-    soundEnabled: boolean;
-    showGameTitle: boolean;
-    showStrikesBar: boolean;
-    score1: number;
-    score2: number;
-  };
+  state: GameState;
   boards: DisplayBoard[];
+  /** Present on host/edit payloads */
+  alias?: string | null;
+  displayCode?: string;
 }
