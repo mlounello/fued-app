@@ -130,9 +130,12 @@ export function HostConsole({ code }: { code: string }) {
 
       {shareOpen ? (
         <section id="share-panel" className="card" aria-label="Share and reset">
-          <div className="grid gap-3 md:grid-cols-3">
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
             <CopyField label="Link for the audience" value={screenUrl} hint="Open on a projector or TV." />
             <CopyField label="Link for slides" value={embedUrl} hint="Use in a web-embed add-in in Slides or PowerPoint." />
+            {payload.alias ? (
+              <CopyField label="Control room link (private)" value={`${origin}/host/${payload.alias}`} hint="Opens this host console with no code." />
+            ) : null}
             {payload.displayCode ? (
               <CopyField mono label="Screen code" value={payload.displayCode.replace(/(.{4})(?=.)/g, "$1-")} />
             ) : null}

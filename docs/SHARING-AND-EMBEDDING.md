@@ -9,7 +9,10 @@
 
 Codes are 12 characters (shown as `ABCD-EFGH-JKMN`). Host and edit codes are shown once at creation, are
 remembered in that browser, and are stored only as hashes. An editor can make a replacement host code.
-A friendly name (e.g. `siena-trivia`) opens the **audience screen only**.
+A friendly name (e.g. `siena-trivia`) works in every address: `/play/`, `/screen/`, `/embed/`, `/host/` and
+`/edit/`. **It therefore gives full control of the game to anyone who knows it** (a deliberate choice for small,
+private use). Only deleting the game and replacing the host code still require the real edit code.
+Don't share a friendly name with people you wouldn't trust to run the game.
 
 ## Deploy
 1. Create a Vercel project from this repo and set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,

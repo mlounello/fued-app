@@ -8,7 +8,7 @@ import { ConfirmDialog, CopyButton, CopyField, PageState, Toast } from "@/compon
 import {
   deleteGame, FeudError, rotateHostCode, saveGame, setAlias,
 } from "@/lib/feud/api";
-import { formatCode, validateAlias } from "@/lib/feud/codes";
+import { formatCode, looksLikeCode, validateAlias } from "@/lib/feud/codes";
 import { MAX_IMAGE_BYTES } from "@/lib/feud/config";
 import { contrastRatio, MIN_READABLE } from "@/lib/feud/contrast";
 import { forgetGame, rememberGame } from "@/lib/feud/recent";
@@ -238,7 +238,9 @@ export function GameEditor({ code }: { code: string }) {
           <CopyField label="Audience screen link" value={`${origin}/play/${shareName}`} />
           <CopyField label="Link for slides (16:9)" value={`${origin}/embed/${shareName}`} />
           <CopyField mono label="Screen code" value={formatCode(payload.displayCode ?? "")} />
-          <CopyField mono label="Your edit code" value={formatCode(code)} hint="Keep private." />
+          {looksLikeCode(code) ? (
+            <CopyField mono label="Your edit code" value={formatCode(code)} hint="Keep private. Needed to delete the game or replace the host code." />
+          ) : null}
         </div>
         <form className="mt-5" onSubmit={async (e) => {
           e.preventDefault();
@@ -246,7 +248,9 @@ export function GameEditor({ code }: { code: string }) {
           setAliasError(err);
           if (err) return;
           try {
-            await setAlias(code, aliasValue);
+            const saved = await setAlias(code, aliasValue);
+            // When this page was opened by the friendly name, move to the new address.
+            if (!looksLikeCode(code)) router.replace(`/edit/${encodeURIComponent(saved ?? payload.displayCode ?? code)}`);
             setNotice(aliasValue.trim() ? "Friendly name saved." : "Friendly name removed.");
             void refresh();
           } catch (ex) { setAliasError(ex instanceof FeudError ? ex.message : "Could not save the name."); }
@@ -261,7 +265,7 @@ export function GameEditor({ code }: { code: string }) {
             </span>
           </label>
           <p id="alias-help" className="help">
-            People can type this instead of the code. It opens the audience screen only — never the host controls.
+            People can type this instead of the code. It also works for the host and editor pages (/host/name, /edit/name), so only share it with people you trust to run the game.
           </p>
           {aliasError ? <p className="error-text" role="alert">{aliasError}</p> : null}
         </form>
