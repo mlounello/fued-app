@@ -11,9 +11,11 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(process.cwd()),
   async headers() {
     return [
-      // Audience screens may be embedded in Slides/PowerPoint/other sites.
-      { source: "/play/:path*", headers: [...common, { key: "Content-Security-Policy", value: "frame-ancestors *" }] },
-      { source: "/embed/:path*", headers: [...common, { key: "Content-Security-Policy", value: "frame-ancestors *" }] },
+      // Audience screens (/play, /embed) deliberately send NO frame-blocking headers (no X-Frame-Options,
+      // no frame-ancestors), so Slides/PowerPoint/any site can embed them. Some embed checkers
+      // treat even "frame-ancestors *" as a restriction, so the header is simply omitted.
+      { source: "/play/:path*", headers: common },
+      { source: "/embed/:path*", headers: common },
       // Control surfaces must not be framed (clickjacking).
       {
         source: "/((?!play|embed|_next).*)",
