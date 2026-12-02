@@ -22,6 +22,7 @@ export async function unlockAudio(): Promise<boolean> {
   } catch {
     return false;
   }
+  if (c.state === "running") void loadCustom(c);
   return c.state === "running";
 }
 
@@ -35,46 +36,92 @@ function envelope(g: GainNode, t: number, peak: number, attack: number, decay: n
   g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
 }
 
-/** Low, harsh buzzer (the wrong-answer sound). */
+// Optional custom sounds: drop files at public/sounds/strike.mp3 and public/sounds/reveal.mp3
+// and they are used instead of the built-in synthesized versions.
+const custom: Record<"strike" | "reveal", AudioBuffer | null> = { strike: null, reveal: null };
+let customLoading: Promise<void> | null = null;
+
+function loadCustom(c: AudioContext): Promise<void> {
+  customLoading ??= Promise.all(
+    (["strike", "reveal"] as const).map(async (name) => {
+      for (const ext of ["mp3", "wav", "ogg", "m4a"]) {
+        try {
+          const res = await fetch(`/sounds/${name}.${ext}`);
+          if (!res.ok || !(res.headers.get("content-type") ?? "").startsWith("audio")) continue;
+          custom[name] = await c.decodeAudioData(await res.arrayBuffer());
+          return;
+        } catch {
+          /* fall through to the next extension, then to the synthesized sound */
+        }
+      }
+    }),
+  ).then(() => undefined);
+  return customLoading;
+}
+
+function playCustom(c: AudioContext, name: "strike" | "reveal"): boolean {
+  const buf = custom[name];
+  if (!buf) return false;
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  src.connect(c.destination);
+  src.start();
+  return true;
+}
+
+/** Game-show style wrong-answer buzzer: a short, low, harsh "BZZZ-ZT". */
 export function playStrike(): void {
   const c = getCtx();
   if (!c || c.state !== "running") return;
+  void loadCustom(c);
+  if (playCustom(c, "strike")) return;
   const t = c.currentTime;
   const out = c.createGain();
   const filter = c.createBiquadFilter();
   filter.type = "lowpass";
-  filter.frequency.value = 900;
-  envelope(out, t, 0.55, 0.02, 1.0);
+  filter.frequency.value = 1400;
+  out.gain.setValueAtTime(0.0001, t);
+  out.gain.exponentialRampToValueAtTime(0.6, t + 0.01);
+  out.gain.setValueAtTime(0.6, t + 0.78);
+  out.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
   filter.connect(out).connect(c.destination);
-  for (const f of [98, 104, 147]) {
+  // square waves a few Hz apart beat against each other, giving the buzzy "wobble"
+  for (const f of [110, 113.5, 220, 226]) {
     const o = c.createOscillator();
-    o.type = "sawtooth";
-    o.frequency.setValueAtTime(f, t);
-    o.frequency.linearRampToValueAtTime(f * 0.92, t + 1.0);
-    o.connect(filter);
+    o.type = "square";
+    o.frequency.value = f;
+    const og = c.createGain();
+    og.gain.value = f > 200 ? 0.35 : 1;
+    o.connect(og).connect(filter);
     o.start(t);
-    o.stop(t + 1.1);
+    o.stop(t + 0.95);
   }
 }
 
-/** Bright two-note "ding" (a correct answer is revealed). */
+/** Bright bell "ding" for a revealed answer, with the classic rising double hit. */
 export function playReveal(): void {
   const c = getCtx();
   if (!c || c.state !== "running") return;
+  void loadCustom(c);
+  if (playCustom(c, "reveal")) return;
   const t = c.currentTime;
-  [[880, 0], [1318.5, 0.11]].forEach(([freq, delay]) => {
+  [[1046.5, 0], [1568, 0.12]].forEach(([freq, delay]) => {
     const g = c.createGain();
-    envelope(g, t + delay, 0.32, 0.01, 1.1);
+    g.gain.setValueAtTime(0.0001, t + delay);
+    g.gain.exponentialRampToValueAtTime(0.35, t + delay + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + delay + 1.4);
     g.connect(c.destination);
-    for (const [mult, level] of [[1, 1], [2, 0.25]] as const) {
+    // bell partials are not whole-number multiples: that is what makes it sound like metal
+    for (const [mult, level, len] of [[1, 1, 1.4], [2.76, 0.45, 0.8], [5.4, 0.2, 0.4]] as const) {
       const o = c.createOscillator();
       const og = c.createGain();
-      og.gain.value = level;
+      og.gain.setValueAtTime(level, t + delay);
+      og.gain.exponentialRampToValueAtTime(0.0001, t + delay + len);
       o.type = "sine";
       o.frequency.value = freq * mult;
       o.connect(og).connect(g);
       o.start(t + delay);
-      o.stop(t + delay + 1.2);
+      o.stop(t + delay + len + 0.05);
     }
   });
 }

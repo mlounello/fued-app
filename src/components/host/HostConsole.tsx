@@ -20,7 +20,7 @@ function Section({ title, children, id }: { title: string; children: React.React
   return (
     <section className="card" aria-labelledby={id}>
       <h2 id={id} className="card-title">{title}</h2>
-      <div className="mt-3">{children}</div>
+      <div className="mt-2">{children}</div>
     </section>
   );
 }
@@ -29,6 +29,7 @@ export function HostConsole({ code }: { code: string }) {
   const { payload, status, error, connected, refresh, ping, update } = useLivePayload(code, "host");
   const [toast, setToast] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   /** Run a host action; apply the confirmed state locally, then tell other screens. */
   const act = useCallback(
@@ -78,8 +79,16 @@ export function HostConsole({ code }: { code: string }) {
     })),
   });
 
+  const onBoard = state.currentScreen === "board";
+  const boardIndex = board ? boards.findIndex((b) => b.id === board.id) : -1;
+  const toggle = (label: string, on: boolean, run: () => void, onText = "shown", offText = "hidden") => (
+    <button className="btn btn-sm" type="button" aria-pressed={on} onClick={run}>
+      {label}: {on ? onText : offText}
+    </button>
+  );
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <Toast message={toast} onDismiss={() => setToast(null)} />
       <ConfirmDialog
         open={confirmReset}
@@ -89,6 +98,7 @@ export function HostConsole({ code }: { code: string }) {
         onCancel={() => setConfirmReset(false)}
         onConfirm={() => {
           setConfirmReset(false);
+          setShareOpen(false);
           void act(() => hostApi.reset(code), (p) => ({
             ...p,
             boards: p.boards.map((b) => ({
@@ -99,165 +109,173 @@ export function HostConsole({ code }: { code: string }) {
         }}
       />
 
-      <header className="flex flex-wrap items-start justify-between gap-3">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">{game.title}</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight">{game.title}</h1>
           <p className="help" role="status">
             <span aria-hidden>{connected ? "🟢" : "🟠"}</span>{" "}
             {connected ? "Live — screens update instantly" : "Connecting… screens still update every few seconds"}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <button className="btn" type="button" aria-expanded={shareOpen} aria-controls="share-panel"
+            onClick={() => setShareOpen((o) => !o)}>
+            Share {shareOpen ? "▲" : "▼"}
+          </button>
           <a className="btn btn-primary" href={screenUrl} target="_blank" rel="noopener">
             Open audience screen<span className="sr-only"> (new tab)</span> ↗
           </a>
         </div>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div className="space-y-6">
+      {shareOpen ? (
+        <section id="share-panel" className="card" aria-label="Share and reset">
+          <div className="grid gap-3 md:grid-cols-3">
+            <CopyField label="Link for the audience" value={screenUrl} hint="Open on a projector or TV." />
+            <CopyField label="Link for slides" value={embedUrl} hint="Use in a web-embed add-in in Slides or PowerPoint." />
+            {payload.displayCode ? (
+              <CopyField mono label="Screen code" value={payload.displayCode.replace(/(.{4})(?=.)/g, "$1-")} />
+            ) : null}
+          </div>
+          <div className="mt-3 border-t-2 border-[color:var(--border)] pt-3">
+            <button className="btn btn-danger" type="button" onClick={() => setConfirmReset(true)}>
+              Reset game…
+            </button>
+          </div>
+        </section>
+      ) : null}
+
+      <section className="card" aria-label="Display options">
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Screen">
+          {SCREENS.map((s) => (
+            <button
+              key={s.value}
+              type="button"
+              className="btn"
+              aria-pressed={state.currentScreen === s.value}
+              onClick={() => void act(() => hostApi.setScreen(code, s.value))}
+            >
+              {s.label}
+            </button>
+          ))}
+          <span className="mx-1 hidden h-8 w-px bg-[color:var(--border)] md:block" aria-hidden />
+          {toggle("Title", state.showGameTitle, () => void act(() => hostApi.setPresentation(code, { showGameTitle: !state.showGameTitle })))}
+          {onBoard ? toggle("Strikes bar", state.showStrikesBar, () => void act(() => hostApi.setPresentation(code, { showStrikesBar: !state.showStrikesBar }))) : null}
+          {onBoard ? toggle("Scores bar", state.showScoresBar, () => void act(() => hostApi.setPresentation(code, { showScoresBar: !state.showScoresBar }))) : null}
+          {toggle("Sound", state.soundEnabled, () => void act(() => hostApi.setSound(code, !state.soundEnabled)), "on", "off")}
+        </div>
+      </section>
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="space-y-4">
           <Section id="preview-h" title="What the audience sees">
             <ScaledPreview title="Audience screen preview" src={`${origin}/embed/${payload.displayCode ?? shareName}?mute=1`} />
-            <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Screen">
-              {SCREENS.map((s) => (
-                <button
-                  key={s.value}
-                  type="button"
-                  className="btn"
-                  aria-pressed={state.currentScreen === s.value}
-                  onClick={() => void act(() => hostApi.setScreen(code, s.value))}
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
           </Section>
 
-          <Section id="boards-h" title="Questions">
-            {boards.length === 0 ? (
-              <p className="help">This game has no questions yet. Add some in the editor.</p>
-            ) : (
-              <ol className="space-y-2">
-                {boards.map((b, i) => (
-                  <li key={b.id}>
-                    <button
-                      type="button"
-                      className="btn w-full justify-start text-left"
-                      aria-pressed={b.id === board?.id}
-                      aria-current={b.id === board?.id ? "true" : undefined}
-                      onClick={() => void act(() => hostApi.changeBoard(code, b.id))}
-                    >
-                      <span className="font-extrabold">{i + 1}.</span> {b.questionText}
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </Section>
-
-          {board ? (
-            <Section id="answers-h" title={`Answers — ${board.questionText}`}>
-              <ul className="space-y-3">
-                {board.answers.map((a) => (
-                  <li key={a.id} className="rounded-xl border-2 border-[color:var(--border)] p-3">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <div className="text-lg font-bold">{a.displayPosition}. {a.answerText}</div>
-                        <div className="help">{a.pointValue} points</div>
-                      </div>
-                      {a.isRevealed ? (
-                        <span className="font-bold text-[color:var(--success)]">
-                          ✓ Shown{a.revealedForTeam === "team_1" ? ` · ${game.team1Name}` : a.revealedForTeam === "team_2" ? ` · ${game.team2Name}` : ""}
-                        </span>
-                      ) : (
-                        <div className="flex flex-wrap gap-2" role="group" aria-label={`Reveal ${a.answerText}`}>
-                          <button className="btn btn-accent btn-sm" type="button"
-                            onClick={() => void act(() => hostApi.reveal(code, a.id, "team_1"), revealLocal(a.id, "team_1"))}>
-                            Give to {game.team1Name}
-                          </button>
-                          <button className="btn btn-accent btn-sm" type="button"
-                            onClick={() => void act(() => hostApi.reveal(code, a.id, "team_2"), revealLocal(a.id, "team_2"))}>
-                            Give to {game.team2Name}
-                          </button>
-                          <button className="btn btn-sm" type="button"
-                            onClick={() => void act(() => hostApi.reveal(code, a.id, "none"), revealLocal(a.id, "none"))}>
-                            Show only
-                          </button>
-                        </div>
-                      )}
+          {onBoard ? (
+            <Section id="scoring-h" title="Scores and strikes">
+              <div className="grid grid-cols-3 gap-2">
+                {([[1, game.team1Name, state.score1], [2, game.team2Name, state.score2]] as const).map(([team, name, score]) => (
+                  <div key={team} className="rounded-xl bg-[color:var(--surface-2)] p-2 text-center">
+                    <div className="truncate text-sm font-semibold">{name}</div>
+                    <div className="text-4xl font-black" aria-live="polite">{score}</div>
+                    <div className="mt-1 flex justify-center gap-1">
+                      <button className="btn btn-sm" type="button" aria-label={`Subtract one point from ${name}`}
+                        onClick={() => void act(() => hostApi.adjustScore(code, team, -1))}>−1</button>
+                      <button className="btn btn-sm" type="button" aria-label={`Add one point to ${name}`}
+                        onClick={() => void act(() => hostApi.adjustScore(code, team, 1))}>+1</button>
                     </div>
-                  </li>
+                  </div>
                 ))}
-              </ul>
+                <div className="rounded-xl bg-[color:var(--surface-2)] p-2 text-center">
+                  <div className="text-sm font-semibold">Strikes</div>
+                  <div className="text-4xl font-black text-[color:var(--danger)]" aria-live="polite">
+                    {state.strikesCount}
+                    <span className="sr-only"> of 3 strikes</span>
+                  </div>
+                  <div className="mt-1 flex justify-center gap-1">
+                    <button className="btn btn-sm" type="button" disabled={state.strikesCount === 0}
+                      aria-label="Remove strike" onClick={() => void act(() => hostApi.adjustStrikes(code, -1))}>−</button>
+                    <button className="btn btn-danger btn-sm" type="button" disabled={state.strikesCount >= 3}
+                      aria-label="Add strike" onClick={() => void act(() => hostApi.adjustStrikes(code, 1))}>✗ Add strike</button>
+                  </div>
+                </div>
+              </div>
             </Section>
           ) : null}
         </div>
 
-        <div className="space-y-6">
-          <Section id="scores-h" title="Scores">
-            <div className="grid gap-3 sm:grid-cols-2">
-              {([[1, game.team1Name, state.score1], [2, game.team2Name, state.score2]] as const).map(([team, name, score]) => (
-                <div key={team} className="rounded-xl bg-[color:var(--surface-2)] p-3 text-center">
-                  <div className="font-semibold">{name}</div>
-                  <div className="text-5xl font-black" aria-live="polite">{score}</div>
-                  <div className="mt-2 flex justify-center gap-2">
-                    <button className="btn" type="button" aria-label={`Subtract one point from ${name}`}
-                      onClick={() => void act(() => hostApi.adjustScore(code, team, -1))}>−1</button>
-                    <button className="btn" type="button" aria-label={`Add one point to ${name}`}
-                      onClick={() => void act(() => hostApi.adjustScore(code, team, 1))}>+1</button>
+        <div className="space-y-4">
+          {!onBoard ? (
+            <section className="card">
+              <p className="help">
+                Scores, strikes and answers are hidden while the {state.currentScreen === "pregame" ? "title" : state.currentScreen === "postgame" ? "closing" : "big question"} screen is showing, so nothing is changed by accident. Choose <strong>Board</strong> to run the game.
+              </p>
+            </section>
+          ) : (
+            <>
+              <Section id="boards-h" title="Question">
+                {boards.length === 0 ? (
+                  <p className="help">This game has no questions yet. Add some in the editor.</p>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <button className="btn" type="button" aria-label="Previous question" disabled={boardIndex <= 0}
+                      onClick={() => void act(() => hostApi.changeBoard(code, boards[boardIndex - 1].id))}>◀</button>
+                    <select
+                      className="input min-w-0 flex-1"
+                      aria-label="Current question"
+                      value={board?.id ?? ""}
+                      onChange={(e) => void act(() => hostApi.changeBoard(code, e.target.value))}
+                    >
+                      {boards.map((b, i) => (
+                        <option key={b.id} value={b.id}>{i + 1}. {b.questionText}</option>
+                      ))}
+                    </select>
+                    <button className="btn" type="button" aria-label="Next question" disabled={boardIndex < 0 || boardIndex >= boards.length - 1}
+                      onClick={() => void act(() => hostApi.changeBoard(code, boards[boardIndex + 1].id))}>▶</button>
                   </div>
-                </div>
-              ))}
-            </div>
-          </Section>
+                )}
+              </Section>
 
-          <Section id="strikes-h" title="Strikes">
-            <div className="text-center text-4xl font-black text-[color:var(--danger)]" aria-live="polite">
-              {state.strikesCount === 0 ? <span className="text-[color:var(--muted)]">None</span> : "✗ ".repeat(state.strikesCount)}
-              <span className="sr-only">{state.strikesCount} of 3 strikes</span>
-            </div>
-            <div className="mt-3 flex justify-center gap-2">
-              <button className="btn" type="button" disabled={state.strikesCount === 0}
-                onClick={() => void act(() => hostApi.adjustStrikes(code, -1))}>Remove strike</button>
-              <button className="btn btn-danger" type="button" disabled={state.strikesCount >= 3}
-                onClick={() => void act(() => hostApi.adjustStrikes(code, 1))}>Add strike</button>
-            </div>
-          </Section>
-
-          <Section id="display-h" title="Display options">
-            <div className="flex flex-wrap gap-2">
-              <button className="btn" type="button" aria-pressed={state.showGameTitle}
-                onClick={() => void act(() => hostApi.setPresentation(code, { showGameTitle: !state.showGameTitle }))}>
-                Game title: {state.showGameTitle ? "shown" : "hidden"}
-              </button>
-              <button className="btn" type="button" aria-pressed={state.showStrikesBar}
-                onClick={() => void act(() => hostApi.setPresentation(code, { showStrikesBar: !state.showStrikesBar }))}>
-                Strikes bar: {state.showStrikesBar ? "shown" : "hidden"}
-              </button>
-              <button className="btn" type="button" aria-pressed={state.showScoresBar}
-                onClick={() => void act(() => hostApi.setPresentation(code, { showScoresBar: !state.showScoresBar }))}>
-                Scores bar: {state.showScoresBar ? "shown" : "hidden"}
-              </button>
-              <button className="btn" type="button" aria-pressed={state.soundEnabled}
-                onClick={() => void act(() => hostApi.setSound(code, !state.soundEnabled))}>
-                Sound: {state.soundEnabled ? "on" : "off"}
-              </button>
-            </div>
-          </Section>
-
-          <Section id="share-h" title="Share the screen">
-            <div className="space-y-3">
-              <CopyField label="Link for the audience" value={screenUrl} hint="Open on a projector or TV." />
-              <CopyField label="Link for slides" value={embedUrl} hint="Use in a web-embed add-in in Slides or PowerPoint." />
-              {payload.displayCode ? (
-                <CopyField mono label="Screen code" value={payload.displayCode.replace(/(.{4})(?=.)/g, "$1-")} />
+              {board ? (
+                <Section id="answers-h" title="Answers">
+                  <p className="mb-2 font-bold">{board.questionText}</p>
+                  <ul className="space-y-2">
+                    {board.answers.map((a) => (
+                      <li key={a.id} className="rounded-xl border-2 border-[color:var(--border)] p-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <div className="font-bold">{a.displayPosition}. {a.answerText}</div>
+                            <div className="help">{a.pointValue} points</div>
+                          </div>
+                          {a.isRevealed ? (
+                            <span className="font-bold text-[color:var(--success)]">
+                              ✓ Shown{a.revealedForTeam === "team_1" ? ` · ${game.team1Name}` : a.revealedForTeam === "team_2" ? ` · ${game.team2Name}` : ""}
+                            </span>
+                          ) : (
+                            <div className="flex flex-wrap gap-2" role="group" aria-label={`Reveal ${a.answerText}`}>
+                              <button className="btn btn-accent btn-sm" type="button"
+                                onClick={() => void act(() => hostApi.reveal(code, a.id, "team_1"), revealLocal(a.id, "team_1"))}>
+                                Give to {game.team1Name}
+                              </button>
+                              <button className="btn btn-accent btn-sm" type="button"
+                                onClick={() => void act(() => hostApi.reveal(code, a.id, "team_2"), revealLocal(a.id, "team_2"))}>
+                                Give to {game.team2Name}
+                              </button>
+                              <button className="btn btn-sm" type="button"
+                                onClick={() => void act(() => hostApi.reveal(code, a.id, "none"), revealLocal(a.id, "none"))}>
+                                Show only
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </Section>
               ) : null}
-            </div>
-          </Section>
-
-          <button className="btn btn-danger w-full" type="button" onClick={() => setConfirmReset(true)}>
-            Reset game…
-          </button>
+            </>
+          )}
         </div>
       </div>
     </div>
