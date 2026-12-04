@@ -122,7 +122,8 @@ export const hostApi = {
   setScore: (code: string, team: 1 | 2, score: number) =>
     host("set_score", code, { p_team: team, p_score: score }),
   adjustStrikes: (code: string, delta: 1 | -1) => host("adjust_strikes", code, { p_delta: delta }),
-  setSound: (code: string, enabled: boolean) => host("set_sound", code, { p_enabled: enabled }),
+  setSound: (code: string, enabled: boolean, output?: "host" | "both" | "screen") =>
+    host("set_sound", code, { p_enabled: enabled, ...(output ? { p_output: output } : {}) }),
   setPresentation: (
     code: string,
     opts: { showGameTitle?: boolean; showStrikesBar?: boolean; showScoresBar?: boolean },

@@ -5,6 +5,8 @@ import { useCallback, useState } from "react";
 
 import { ConfirmDialog, CopyField, PageState, Toast } from "@/components/ui";
 import { ScaledPreview } from "./ScaledPreview";
+import { SoundGate } from "@/components/display/SoundGate";
+import { useDisplaySounds } from "@/components/display/useDisplaySounds";
 import { FeudError, hostApi } from "@/lib/feud/api";
 import { useLivePayload } from "@/lib/feud/use-live-payload";
 import type { DisplayPayload, GameState, ScoringTarget, ScreenMode } from "@/types/display";
@@ -14,6 +16,13 @@ const SCREENS: Array<{ value: ScreenMode; label: string; help: string }> = [
   { value: "board", label: "Board", help: "The question and answers" },
   { value: "question_overlay", label: "Big question", help: "Question only, full screen" },
   { value: "postgame", label: "Closing", help: "Closing image and title" },
+];
+
+const SOUND_OPTIONS: Array<{ value: "off" | "host" | "both" | "screen"; label: string; help: string }> = [
+  { value: "off", label: "Off", help: "off" },
+  { value: "host", label: "Host", help: "this host device only" },
+  { value: "both", label: "Both", help: "host device and audience screen" },
+  { value: "screen", label: "Screen", help: "audience screen only" },
 ];
 
 function Section({ title, children, id }: { title: string; children: React.ReactNode; id: string }) {
@@ -27,6 +36,8 @@ function Section({ title, children, id }: { title: string; children: React.React
 
 export function HostConsole({ code }: { code: string }) {
   const { payload, status, error, connected, refresh, ping, update } = useLivePayload(code, "host");
+  // When sound output is Host or Both, this device plays the buzzer/ding (e.g. a video wall with no speakers).
+  useDisplaySounds(payload, true, "host");
   const [toast, setToast] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
@@ -89,6 +100,7 @@ export function HostConsole({ code }: { code: string }) {
 
   return (
     <div className="space-y-4">
+      <SoundGate wanted />
       <Toast message={toast} onDismiss={() => setToast(null)} />
       <ConfirmDialog
         open={confirmReset}
@@ -168,7 +180,22 @@ export function HostConsole({ code }: { code: string }) {
           {toggle("Title", state.showGameTitle, () => void act(() => hostApi.setPresentation(code, { showGameTitle: !state.showGameTitle })))}
           {onBoard ? toggle("Strikes bar", state.showStrikesBar, () => void act(() => hostApi.setPresentation(code, { showStrikesBar: !state.showStrikesBar }))) : null}
           {onBoard ? toggle("Scores bar", state.showScoresBar, () => void act(() => hostApi.setPresentation(code, { showScoresBar: !state.showScoresBar }))) : null}
-          {toggle("Sound", state.soundEnabled, () => void act(() => hostApi.setSound(code, !state.soundEnabled)), "on", "off")}
+          <span className="mx-1 hidden h-8 w-px bg-[color:var(--border)] md:block" aria-hidden />
+          <div className="flex items-center gap-1" role="group" aria-label="Sound plays on">
+            <span className="mr-1 text-sm font-semibold">Sound:</span>
+            {SOUND_OPTIONS.map((o) => {
+              const active = o.value === "off" ? !state.soundEnabled : state.soundEnabled && state.soundOutput === o.value;
+              return (
+                <button key={o.value} type="button" className="btn btn-sm" aria-pressed={active}
+                  aria-label={`Sound: ${o.help}`}
+                  onClick={() => void act(() => o.value === "off"
+                    ? hostApi.setSound(code, false)
+                    : hostApi.setSound(code, true, o.value))}>
+                  {o.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 

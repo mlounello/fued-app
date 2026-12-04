@@ -23,7 +23,7 @@ function Message({ title, body }: { title: string; body: string }) {
 /** The audience screen. `code` may be a display code or a friendly name. */
 export function LiveDisplay({ code, muted = false }: { code: string; muted?: boolean }) {
   const { payload, status, error } = useLivePayload(code, "display");
-  useDisplaySounds(payload, !muted);
+  useDisplaySounds(payload, !muted, "screen");
 
   // Marks the page as an audience screen so full-motion transitions are kept (see globals.css).
   useEffect(() => {
@@ -48,7 +48,7 @@ export function LiveDisplay({ code, muted = false }: { code: string; muted?: boo
       </p>
       <DisplayShell payload={payload} />
       <StrikeOverlay count={payload.state.strikesCount} />
-      <SoundGate wanted={!muted && payload.state.soundEnabled} />
+      <SoundGate wanted={!muted && payload.state.soundEnabled && payload.state.soundOutput !== "host"} />
     </>
   );
 }

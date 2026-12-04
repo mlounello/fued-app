@@ -24,6 +24,8 @@ export interface GameState {
   currentScreen: ScreenMode;
   strikesCount: number;
   soundEnabled: boolean;
+  /** Where sounds play: the host device, the audience screen, or both. */
+  soundOutput: "host" | "both" | "screen";
   showGameTitle: boolean;
   showStrikesBar: boolean;
   showScoresBar: boolean;
