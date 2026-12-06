@@ -24,6 +24,8 @@ export interface GameState {
   currentScreen: ScreenMode;
   strikesCount: number;
   soundEnabled: boolean;
+  /** Manual answer text size in tenths of a percent of screen height; null = auto-fit each tile. */
+  answerFontSize: number | null;
   /** Where sounds play: the host device, the audience screen, or both. */
   soundOutput: "host" | "both" | "screen";
   showGameTitle: boolean;

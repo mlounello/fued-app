@@ -11,7 +11,7 @@ import type { DisplayAnswer } from "@/types/display";
  * more lines when needed and shrinking as the text gets longer. Works on the DOM directly (no
  * re-render per step) and re-runs whenever the tile is resized or the text changes.
  */
-function useFitText(deps: unknown[]) {
+function useFitText(manualSize: number | null, deps: unknown[]) {
   const box = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLSpanElement>(null);
   const points = useRef<HTMLSpanElement>(null);
@@ -21,6 +21,14 @@ function useFitText(deps: unknown[]) {
     const textEl = text.current;
     const pointsEl = points.current;
     if (!boxEl || !textEl || !pointsEl) return;
+
+    // Manual mode: every tile uses the same size (tenths of a percent of the screen height).
+    if (manualSize !== null) {
+      const vh = manualSize / 10;
+      textEl.style.fontSize = `${vh}vh`;
+      pointsEl.style.fontSize = `${vh * 0.9}vh`;
+      return;
+    }
 
     const apply = (px: number) => {
       textEl.style.fontSize = `${px}px`;
@@ -50,14 +58,14 @@ function useFitText(deps: unknown[]) {
     void document.fonts?.ready.then(fit);
     return () => ro.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- deps are supplied by the caller
-  }, deps);
+  }, [manualSize, ...deps]);
 
   return { box, text, points };
 }
 
-export function AnswerTile({ answer }: { answer: DisplayAnswer }) {
+export function AnswerTile({ answer, fontSize = null }: { answer: DisplayAnswer; fontSize?: number | null }) {
   const [revealed, setRevealed] = useState(answer.isRevealed);
-  const { box: fitBox, text: fitText, points: fitPoints } = useFitText([answer.answerText, answer.pointValue, answer.isRevealed]);
+  const { box: fitBox, text: fitText, points: fitPoints } = useFitText(fontSize, [answer.answerText, answer.pointValue, answer.isRevealed]);
 
   useEffect(() => {
     if (answer.isRevealed) {
@@ -109,7 +117,7 @@ export function AnswerTile({ answer }: { answer: DisplayAnswer }) {
       </div>
       <div
         ref={fitBox}
-        className="relative flex h-full w-full items-center gap-[0.6em]"
+        className="relative flex h-full w-full items-center gap-[0.6em] overflow-hidden"
         style={{
           opacity: revealed ? 1 : 0.14,
           transform: revealed ? "scale(1)" : "scale(0.96)",

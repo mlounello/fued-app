@@ -122,6 +122,7 @@ export const hostApi = {
   setScore: (code: string, team: 1 | 2, score: number) =>
     host("set_score", code, { p_team: team, p_score: score }),
   adjustStrikes: (code: string, delta: 1 | -1) => host("adjust_strikes", code, { p_delta: delta }),
+  setAnswerFont: (code: string, size: number | null) => host("set_answer_font", code, { p_size: size }),
   setSound: (code: string, enabled: boolean, output?: "host" | "both" | "screen") =>
     host("set_sound", code, { p_enabled: enabled, ...(output ? { p_output: output } : {}) }),
   setPresentation: (

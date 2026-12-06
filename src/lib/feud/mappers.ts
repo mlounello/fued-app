@@ -13,6 +13,7 @@ interface RawState {
   current_screen: ScreenMode;
   strikes_count: number;
   sound_enabled: boolean;
+  answer_font_size?: number | null;
   sound_output?: "host" | "both" | "screen";
   show_game_title: boolean;
   show_strikes_bar: boolean;
@@ -68,6 +69,7 @@ export function mapState(raw: RawState): GameState {
     currentScreen: raw.current_screen,
     strikesCount: raw.strikes_count,
     soundEnabled: raw.sound_enabled,
+    answerFontSize: raw.answer_font_size ?? null,
     soundOutput: raw.sound_output ?? "screen",
     showGameTitle: raw.show_game_title,
     showStrikesBar: raw.show_strikes_bar,

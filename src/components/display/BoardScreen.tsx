@@ -71,7 +71,7 @@ export function BoardScreen({
 
         <div className="grid min-h-0 flex-1 auto-rows-fr gap-[clamp(0.45rem,1vh,0.9rem)] md:grid-cols-2">
           {board.answers.map((answer) => (
-            <AnswerTile key={answer.id} answer={answer} />
+            <AnswerTile key={answer.id} answer={answer} fontSize={payload.state.answerFontSize} />
           ))}
         </div>
       </div>

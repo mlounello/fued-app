@@ -179,6 +179,25 @@ export function HostConsole({ code }: { code: string }) {
           <span className="mx-1 hidden h-8 w-px bg-[color:var(--border)] md:block" aria-hidden />
           {toggle("Title", state.showGameTitle, () => void act(() => hostApi.setPresentation(code, { showGameTitle: !state.showGameTitle })))}
           {onBoard ? toggle("Strikes bar", state.showStrikesBar, () => void act(() => hostApi.setPresentation(code, { showStrikesBar: !state.showStrikesBar }))) : null}
+          {onBoard ? (
+            <div className="flex items-center gap-1" role="group" aria-label="Answer text size">
+              <button type="button" className="btn btn-sm" aria-pressed={state.answerFontSize === null}
+                onClick={() => void act(() => hostApi.setAnswerFont(code, state.answerFontSize === null ? 45 : null))}>
+                Text size: {state.answerFontSize === null ? "auto" : "manual"}
+              </button>
+              {state.answerFontSize !== null ? (
+                <>
+                  <button type="button" className="btn btn-sm" aria-label="Smaller answer text"
+                    disabled={state.answerFontSize <= 10}
+                    onClick={() => void act(() => hostApi.setAnswerFont(code, Math.max(10, state.answerFontSize! - 3)))}>▼</button>
+                  <span className="min-w-8 text-center text-sm font-bold" aria-live="polite">{state.answerFontSize}</span>
+                  <button type="button" className="btn btn-sm" aria-label="Larger answer text"
+                    disabled={state.answerFontSize >= 150}
+                    onClick={() => void act(() => hostApi.setAnswerFont(code, Math.min(150, state.answerFontSize! + 3)))}>▲</button>
+                </>
+              ) : null}
+            </div>
+          ) : null}
           {onBoard ? toggle("Scores bar", state.showScoresBar, () => void act(() => hostApi.setPresentation(code, { showScoresBar: !state.showScoresBar }))) : null}
           <span className="mx-1 hidden h-8 w-px bg-[color:var(--border)] md:block" aria-hidden />
           <div className="flex items-center gap-1" role="group" aria-label="Sound plays on">
